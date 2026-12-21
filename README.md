@@ -35,3 +35,7 @@ Claude viết bản tóm tắt cho bạn sửa một lần, dựng ván đầu b
 | `mesh/` | Đưa mesh từ Blender vào game mà không cần tải lên Roblox |
 
 Mới được thử với một game đấu trường theo ván. Thể loại khác thì cần tự thiết kế lại vòng ván và `tests/loop.luau`.
+
+## Giấy phép
+
+[MIT](LICENSE)
