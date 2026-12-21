@@ -1,152 +1,161 @@
 ---
 name: game-prototype
-description: Biến một ý tưởng game ngắn thành prototype Roblox chơi được trọn một ván, có core loop, gameplay, bot, thắng thua và phản hồi rõ ràng, rồi nâng cấp từng mốc. Dùng khi người dùng muốn dựng, thử hoặc chứng minh một ý tưởng game mới ("làm game...", "prototype", "biến ý tưởng này thành game", "game jam", "make a playable prototype"). Không dùng để sửa một game đã có quy trình riêng.
+description: Turn a short game idea into a Roblox prototype that plays a full round, with a core loop, bots, winning, losing and clear feedback, then improve it one milestone at a time. Works on Windows and macOS. Use when someone wants to build, try or prove a new game idea ("make a playable prototype", "turn this idea into a game", "game jam", "làm game...", "biến ý tưởng này thành game"). Not for changing an existing game that has its own workflow.
 ---
 
-# Từ một câu ý tưởng đến game chơi được
+# From a one-line idea to a playable game
 
-Đích đến: một người mở file, nhấn Play, hiểu phải làm gì, chơi trọn một ván với bot và muốn chơi ván nữa. Chưa đạt đích này thì chưa làm đồ họa đẹp, thêm kỹ năng hay map lớn.
+The goal: someone opens the file, presses Play, understands what to do, plays a full round against bots and wants another one. Until that works, no pretty art, no extra abilities, no big map.
 
-Đúc kết từ Bellwind. Ở đó tám phép đã có hình được duyệt trước khi có đòn đánh cơ bản, và riêng hình của một phép mất khoảng sáu giờ. Khi vòng đánh nhau đã rõ, phần lõi chỉ mất khoảng 41 phút.
+This order was learned the hard way. In one project eight spells had approved visuals before a basic attack existed, and the visuals of a single spell took about six hours. Once the fight itself was clear, its core took 41 minutes.
 
-## Cần có
+Talk to the user, and write the game's own text (HUD, brief), in the user's language. Plain words: they may never have made a game.
 
-Kiểm tra trước khi bắt đầu, thiếu gì thì nói người dùng cài:
+## What you need
 
-- Windows, Roblox Studio đã đăng nhập và bật máy chủ MCP (trong phần cài đặt của Assistant).
-- Python 3.11 trở lên, `pip install "mcp<2"`.
-- `rokit add --global rojo-rbx/rojo` và `rokit add --global lune-org/lune`.
+`<skill>` below is the folder this file is in. Check the computer first, and help the user fix each MISSING line:
 
-`<skill>` bên dưới là thư mục chứa file này. Các đường dẫn `prototypes/dao-tan/...` trỏ tới game mẫu Đảo Tan, không đi kèm skill: không có thì làm theo phần mô tả. Skill mới được thử với một game đấu trường theo ván. Thể loại khác (tycoon, obby, mô phỏng) thì giữ các mốc nhưng tự thiết kế lại vòng ván và `tests/loop.luau`.
+```
+uv run "<skill>/scripts/studio.py" check
+```
 
-## Mốc 0 · Chốt ý tưởng
+- Windows or macOS, with Roblox Studio signed in and its MCP server on (Assistant, settings, MCP Servers). Studio does not exist for Linux.
+- [uv](https://docs.astral.sh/uv/), which brings the right Python by itself. Without it: Python 3.11 or newer, `pip install "mcp<2"`, and `python` instead of `uv run`.
+- [Rokit](https://github.com/rojo-rbx/rokit), then `rokit add --global rojo-rbx/rojo` and `rokit add --global lune-org/lune`.
 
-Viết bản tóm tắt, điền sẵn mọi ô bằng lựa chọn của bạn, rồi đưa người dùng sửa **một lần**:
+macOS has been checked against Studio's package but has not yet played a real session. If something there fails, read the error, fix the script and tell the user.
 
-- **Một câu:** người chơi là ai, làm gì, để được gì.
-- **Vài giây một lần** người chơi làm gì? Đây là động từ chính, chỉ một.
-- **Một ván:** bắt đầu thế nào, căng dần nhờ đâu, thắng và thua khi nào, dài bao lâu (60 đến 120 giây).
-- **Đối thủ:** bot, môi trường hay người khác. Góc máy nào.
-- **Khoảnh khắc đáng nhớ:** tả bằng ba đến năm bước người chơi nhìn thấy.
-- **Không làm:** những thứ để ngoài bản này.
-- **Phong cách hình:** đưa 2 đến 3 hướng khác hẳn nhau, sinh ra từ chính ý tưởng này, để người dùng chọn hoặc tự tả. Mỗi hướng ghi kiểu khối, 5 đến 6 màu, ánh sáng, phông chữ và một ảnh hoặc game tham khảo. Đừng lấy phong cách của Bellwind, Đảo Tan hay game khác trong dự án nếu họ không yêu cầu. Mốc 1 chỉ dùng bảng màu này trên khối đơn giản.
+This was tried on one round-based arena game. For another genre (tycoon, obby, simulator) keep the milestones, and redesign the round and `tests/loop.luau`.
 
-Chỉ hỏi những điều làm đổi cả game: thể loại, động từ chính, đánh với ai. Đừng tự suy ra chế độ, kẻ địch hay cốt truyện mà người dùng chưa nói. Không có ai trả lời thì dùng phương án điền sẵn và ghi rõ là giả định.
+## Milestone 0 · Settle the idea
 
-Trước khi viết mã, tính nhẩm: khoảnh khắc đó có xảy ra trong một ván bình thường không? Đối thủ có đủ thời gian phản ứng không? Quãng đường chia tốc độ cho ra bao nhiêu giây? Ghi phép tính vào bản tóm tắt.
+Write a brief, fill in every line with your own choice, then let the user correct it **once**:
 
-Ghi tất cả vào `BRIEF.md` của game.
+- **One sentence:** who the player is, what they do, what for.
+- **Every few seconds** the player does what? This is the main verb. Only one.
+- **One round:** how it starts, what makes it tenser, when you win or lose, how long (60 to 120 seconds).
+- **Opponent:** bots, the environment or other people. Which camera.
+- **The moment to remember:** three to five steps the player sees.
+- **Not doing:** what stays out of this version.
+- **Look:** two or three clearly different directions that come from this idea, for the user to pick from or describe their own. For each: kind of shapes, five or six colours, light, font, and one picture or game as reference. Do not borrow the look of another game in the project unless asked. Milestone 1 uses only this palette, on simple blocks.
 
-## Mốc 1 · Chơi được trọn ván
+Ask only what would change the whole game: genre, main verb, against whom. Do not invent modes, enemies or a story the user did not mention. If nobody answers, go with what you filled in and mark it as an assumption.
 
-Chép `template/` trong thư mục skill này sang `prototypes/<ten-game>/` và đổi `name` trong `default.project.json` thành tên riêng, không trùng game khác. Dùng Part và màu phẳng.
+Before writing code, do the sums. Does the moment happen in a normal round? Can the opponent react in time? How many seconds is distance divided by speed? Put the sums in the brief.
 
-- `src/shared/Rules.luau`: mọi con số (máu, tốc độ, hồi chiêu, thời lượng) nằm một chỗ.
-- `src/server/Main.server.luau`: dựng map bằng mã, giữ luật và vòng ván. Server quyết định trúng, điểm, thắng thua. Client chỉ xin làm.
-- `src/client/Main.client.luau`: phím bấm, góc máy, HUD, hình và tiếng.
+Save it all in the game's `BRIEF.md`.
 
-Đầy hơn khoảng 300 dòng thì tách file theo việc.
+## Milestone 1 · A full round
 
-**Hợp đồng vòng ván**, để bài thử, HUD và agent khác cùng dựa vào. Đặt thuộc tính trên `ReplicatedStorage`:
+Copy `<skill>/template/` to `prototypes/<game-name>/` and give `name` in `default.project.json` its own value, different from any other game. Use Parts and flat colours.
 
-| Thuộc tính | Giá trị |
+- `src/shared/Rules.luau`: every number (health, speed, cooldown, duration) in one place.
+- `src/server/Main.server.luau`: builds the map in code, keeps the rules and the round. The server decides hits, score, win and loss. Clients only ask.
+- `src/client/Main.client.luau`: keys, camera, HUD, picture and sound.
+
+Split a file by job once it passes about 300 lines.
+
+**The round contract**, which tests, HUD and other agents rely on. Attributes on `ReplicatedStorage`:
+
+| Attribute | Value |
 |---|---|
 | `Phase` | `Waiting` → `Countdown` → `Playing` → `Results` → `Countdown` |
-| `Round` | số ván, tăng khi vào `Playing` |
-| `TimeLeft` | giây còn lại. Server tự trừ dần từ chính thuộc tính này, nên bài thử rút ngắn được |
-| `Result` | câu kết quả, đặt trước khi vào `Results` |
+| `Round` | round number, goes up on entering `Playing` |
+| `TimeLeft` | seconds left. The server counts down from this very attribute, so tests can shorten it |
+| `Result` | the result sentence, set before entering `Results` |
 
-Đặt `TimeLeft` trước `Phase`. Bài thử mẫu cần: vào `Playing` trong 20 giây, `Results` cộng `Countdown` dưới 30 giây, người chơi có Character với Humanoid.
+Set `TimeLeft` before `Phase`. The sample tests need: `Playing` within 20 seconds, `Results` plus `Countdown` under 30 seconds, and a player Character with a Humanoid.
 
-Trạng thái khác mà HUD hoặc bài thử cần (máu, điểm, hồi chiêu) cũng là thuộc tính trên người chơi và bot.
+Other state the HUD or tests need (health, score, cooldown) is also an attribute, on players and bots alike.
 
-Bắt buộc có trong mốc này:
+This milestone must have:
 
-- Bot theo cùng luật, dùng cùng hàm gây tác động với người chơi. Một người phải chơi được cả ván.
-- Thắng, thua và hòa đều tới được. Ván sau tự bắt đầu.
-- HUD tối thiểu: mục tiêu, thời gian, kết quả và phím cần bấm.
-- Chỗ sinh ra không nằm trong vật cản, ngoài trời, không sát bot. Đợi nhân vật nạp xong mới tính vào ván.
-- Kiểm tra mọi thứ client gửi lên: kiểu, tầm, hồi chiêu, còn sống không.
+- Bots under the same rules, using the same functions as players. One person can play a whole round.
+- Win, loss and draw can all be reached. The next round starts by itself.
+- The smallest HUD: goal, time, result and which keys to press.
+- Spawns outside obstacles, under open sky, not next to a bot. Wait for the character to load before counting it in.
+- Checks on everything a client sends: type, range, cooldown, still alive.
 
-Vòng lặp làm việc, chạy trong thư mục game:
+The working loop, run in the game folder:
 
 ```
-python -X utf8 "<skill>/scripts/studio.py" open      # kiểm cú pháp, dựng bản mới, mở Studio
-python -X utf8 "<skill>/scripts/studio.py" test      # chạy tests/loop.luau trong Play thật
-python -X utf8 "<skill>/scripts/studio.py" shot a.png 3 W   # chờ vào ván, giữ W 3 giây rồi chụp
-python -X utf8 "<skill>/scripts/studio.py" film a.mp4    # quay trong lúc chạy kịch bản tests/film.luau, dưới 30 giây
-python -X utf8 "<skill>/scripts/studio.py" pvp           # hai người giả lập, kịch bản tests/pvp.luau
+uv run "<skill>/scripts/studio.py" open             # check syntax, build a new version, open it in Studio
+uv run "<skill>/scripts/studio.py" test             # run tests/loop.luau in a real Play
+uv run "<skill>/scripts/studio.py" shot a.png 3 W   # wait for the round, hold W for 3 seconds, take a picture
+uv run "<skill>/scripts/studio.py" film a.mp4       # record while tests/film.luau runs, under 30 seconds
+uv run "<skill>/scripts/studio.py" pvp              # two simulated people, tests/pvp.luau
 ```
 
-Đặt thời gian chờ của lệnh là 10 phút. Nếu `test` hoặc `shot` bị ngắt giữa chừng, Studio còn ở Play: nhờ người dùng bấm Stop.
+Give each command a 10 minute time limit. If `test` or `shot` is cut off, Studio is still in Play: ask the user to press Stop.
 
-Mã trong `src/` là bản gốc, sửa xong phải `open` lại. Mỗi lần `open` tạo `build/<ten>-N.rbxl` mới. Bản cũ để mở chơi lại, và khi đóng thì lưu cả những gì đã sửa tay trong cửa sổ, nhưng phần đó không vào bản mới. Muốn quay lại mã cũ thì commit game bằng git mỗi khi một mốc được duyệt. Script này không bao giờ publish.
+The code in `src/` is the original, so run `open` again after each change. Every `open` makes a new `build/<name>-N.rbxl`. Old builds stay playable. Closing one saves whatever was changed by hand in the window, but those changes do not reach the next build. To be able to go back, commit the game with git whenever a milestone is approved. This script never publishes.
 
-Thêm vào `tests/loop.luau` ít nhất ba khối của riêng game: động từ chính có tác dụng, thắng được bằng luật thật, thua được bằng luật thật.
+Add at least three blocks of your own to `tests/loop.luau`: the main verb has an effect, the round can be won by the real rules, and lost by the real rules.
 
-**Qua mốc khi:** `test` đạt, và bạn đã xem ảnh chụp giữa ván. Rồi dừng cho người dùng chơi.
+**Done when:** `test` passes and you have looked at a picture from the middle of a round. Then stop and let the user play.
 
-## Mốc 2 · Đã tay
+## Milestone 2 · It feels good
 
-- Bấm là thấy ngay trên máy người chơi, không đợi server. Nhận phím bấm sớm trong khoảng 0,2 giây.
-- Mỗi lần trúng có đủ ba thứ: hình, tiếng, chuyển động của mục tiêu. Tiếng lên đỉnh đúng lúc trúng.
-- Căng dần về cuối ván.
-- Tìm cách phá game: khóa đối thủ mãi, chết không kịp phản ứng, đứng yên cũng thắng. Đặt trần cứng trong `Rules.luau`.
+- A key press shows at once on the player's own screen, without waiting for the server. Accept a press up to about 0.2 seconds early.
+- Every hit has three things: picture, sound, and the target moving. The sound peaks exactly on the hit.
+- Tension rises towards the end of the round.
+- Try to break the game: lock an opponent forever, die without a chance to react, win by standing still. Put hard limits in `Rules.luau`.
 
-Hỏi người chơi đúng ba câu: Bạn hiểu phải làm gì sau bao lâu? Lúc nào thấy thích nhất? Có muốn chơi thêm ván nữa không? Câu thứ ba là "không" thì sửa vòng chơi, đừng thêm nội dung.
+Ask the player exactly three questions: How long until you knew what to do? When was it most fun? Do you want another round? If the third answer is no, fix the loop, do not add content.
 
-## Mốc 3 trở đi · Mỗi mốc một thứ
+## Milestone 3 and on · One thing at a time
 
-Làm trọn một thứ (luật, hình, tiếng, bot biết dùng, bài thử), rồi dừng cho người dùng chơi và duyệt. Phần đã duyệt thì giữ nguyên. Hình, HUD hoặc map tốn công thì đưa ảnh mẫu cho duyệt trước khi dựng.
+Finish one thing completely (rule, picture, sound, bots that use it, test), then stop for the user to play and approve. Leave approved parts alone. For costly art, HUD or maps, get a sample picture approved first.
 
-### Mốc hình · Khi ván chơi đã vui
+### The art milestone · Once the round is fun
 
-Làm theo phong cách đã chốt trong `BRIEF.md`. Đảo Tan đã đi trọn mốc này, luật chơi không đổi.
+Follow the look settled in `BRIEF.md`.
 
-1. **Tách hình khỏi luật.** Server chỉ giữ khối va chạm vô hình và thuộc tính trạng thái. Client gắn mesh, hoạt ảnh và hiệu ứng theo các thuộc tính đó. Nhờ vậy `tests/loop.luau` vẫn dùng được sau khi thay toàn bộ hình.
-2. **Lập danh sách mesh** trước khi dựng: tên, kích thước theo stud, điểm gốc, hướng trước, số tam giác tối đa. Nhân vật tách đầu, thân, chân để cử động. Phần đổi màu theo đội thì dựng bằng xám nhạt rồi nhân màu trong game.
-3. **Ánh sáng trước, mesh sau.** Đặt bóng đổ, bầu trời, sương và màu nước, chụp một tấm khi vẫn còn khối đơn giản. Riêng bước này đã đổi hẳn cảm giác.
-4. **Dựng mesh** bằng Blender nền, một tiến trình, `-t 2`. Xem ảnh dựng ở đúng góc máy trong game, sửa món yếu nhất trước. `mesh/pack.py` đóng gói, `mesh/Kit.luau` chép thành `src/client/Kit/init.luau` để nạp. Cần `pip install numpy zstandard` cho Python của Blender. Không có Blender thì ghép khối Part có vát và chăm ánh sáng.
-5. **Mỗi trạng thái một dáng:** đứng, chạy, lấy đà, ra đòn, trúng đòn, thắng. Người chơi phải đọc được đòn sắp tới chỉ từ dáng.
-   Cử động viết bằng lò xo (mục tiêu, độ cứng, độ lỏng) cho nén giãn, tai, khăn, chuông: trạng thái chỉ đặt mục tiêu, lò xo tạo quán tính. Đổi vận tốc đột ngột thì cộng phần chênh vào lò xo trượt của thân. Mẫu: `prototypes/dao-tan/src/client/Rams.luau`.
-   Mesh nhân vật cần tách thêm: tai, đuôi khăn hai đoạn, và các lớp mắt (nhắm, đau, vui) đặt chồng lên mặt.
-   Hình được phép chậm hơn luật: rơi khỏi đảo thì server tính ngay, còn hình khựng trên không 0,28 giây rồi mới rơi. Màn kết quả đợi hình rơi xong.
-6. **Xem bốn khoảnh khắc:** vào ván, giao tranh, cuối ván, kết quả. Đóng Blender trước khi mở Studio.
+1. **Separate looks from rules.** The server keeps only invisible collision shapes and state attributes. The client attaches meshes, animation and effects based on those attributes. `tests/loop.luau` then survives a complete change of art.
+2. **List the meshes** before modelling: name, size in studs, origin, facing, triangle limit. Split characters into head, body and legs so they can move. Model team-coloured parts in light grey and tint them in the game.
+3. **Light before meshes.** Set shadows, sky, fog and water colour, and take a picture while everything is still blocks. This step alone changes the whole feeling.
+4. **Model** with Blender in the background, one process. Look at renders from the real game camera and fix the weakest piece first. `mesh/pack.py` packs, `mesh/Kit.luau` copied to `src/client/Kit/init.luau` loads, with no upload to Roblox. Blender's Python needs `numpy` and `zstandard`. No Blender: build from bevelled Parts and take care of the light.
+5. **A pose for every state:** stand, run, wind up, strike, get hit, win. Players must be able to read the coming attack from the pose alone.
+   Drive motion with springs (target, stiffness, damping) for squash, ears, cloth and tails: states only set targets, the springs give the follow-through. On a sudden change of velocity, add the difference to the body's lean spring.
+   Characters also need separate ears or other loose parts, and eye layers (closed, hurt, happy) placed over the face.
+   The picture may run a little behind the rules: when someone falls off, the server counts it at once, while the picture hangs in the air for 0.28 seconds and then drops. The results screen waits for the fall to finish.
+6. **Look at four moments:** round start, fight, end of round, results. Close Blender before opening Studio.
 
-### Mốc HUD, tiếng và cử động
+### HUD, sound and motion
 
-- **HUD:** vẽ hai hướng khác hẳn nhau đè lên ảnh chụp thật, mỗi hướng ba cảnh (đang chơi, đếm ngược, kết quả). Lý do của từng hướng phải đến từ chính game. Người dùng chọn rồi mới dựng. Ghi số đo (tâm, cỡ, màu) ngay trong lúc vẽ để dựng không phải đoán. Ảnh nhỏ nạp bằng `EditableImage`, không cần tải lên Roblox, xem `prototypes/dao-tan/art/Pictures.py`.
-- **Tiếng:** tìm bằng `search_asset` của Studio MCP, lọc tác giả `ProSoundEffects` và `APMOfficial`. Phát lần lượt trong Play, quay lại, đo điểm bắt đầu to, rồi nhờ người hoặc agent nghe được chọn. Mỗi tiếng ghi điểm bắt đầu, tốc độ, độ to, điểm cắt.
-- **Phim trước, sửa sau:** quay bản hiện tại, cắt tờ ảnh phóng to vùng hành động (12 hình mỗi giây). Ảnh tĩnh không cho thấy hiệu ứng quay sai hướng, đứng đờ hoặc lệch nhịp.
+- **HUD:** draw two clearly different directions over a real screenshot, each with three scenes (playing, countdown, results). The reason for each must come from this game. Build only after the user picks. Write down measurements (centre, size, colour) while drawing. Small pictures can be loaded through `EditableImage` without an upload: keep the packed pixels in a StringValue, as `mesh/Kit.luau` does for meshes, and hold on to the image object or the picture disappears.
+- **Sound:** find it with the Studio MCP tool `search_asset`, and prefer the creators `ProSoundEffects` and `APMOfficial`. Play the candidates in Play, record, measure where each gets loud, then let a person or an agent that can hear choose. Note start point, speed, volume and cut for each.
+- **Film first, fix second:** record the current version and cut an enlarged contact sheet of the action, 12 pictures a second. Stills do not show effects turning the wrong way, stiff bodies or bad timing.
 
-## Khi nào dùng nhiều agent
+## When to use several agents
 
-Mốc 0 và 1 do một agent làm: chia nhỏ lúc này chỉ tạo ra nhiều bản luật trái nhau. Khi ván đầu đã chạy và người dùng cho phép dùng nhiều agent:
+One agent does milestones 0 and 1: splitting that early only produces rules that disagree. Once the first round runs and the user allows several agents:
 
-1. Viết tên thuộc tính, sự kiện và mốc thời gian vào `BRIEF.md`. Mỗi file chỉ một agent được ghi. Chỉ một agent điều khiển Studio.
-2. Đề giao việc gồm: lời người dùng, file được sửa, thứ đã duyệt không được đụng, cách báo kết quả (đã thấy, đã đo hay chỉ đọc mã).
-3. Một agent mới chỉ đọc mã và tìm lỗi. Mỗi lỗi có tình huống cụ thể, dòng mã và cách sửa nhỏ nhất. Nhắc họ soi: chết, rời trận, vào muộn, hết giờ đúng lúc ra đòn, client gửi bậy, mạng trễ.
-4. Sửa xong, một agent mới khác soi riêng phần vừa sửa. Ở Bellwind lượt hai luôn tìm ra thêm lỗi: 11 rồi 4, 16 rồi 8, 7 rồi 1.
+1. Write attribute names, events and timings into `BRIEF.md`. Each file has one writer. Only one agent drives Studio.
+2. A brief for an agent holds: the user's words, the files it may change, the approved things it must not touch, and how to report (seen, measured, or only read in code).
+3. A fresh agent only reads the code and looks for bugs. Each bug gets a concrete situation, a line and the smallest fix. Have it look at: dying, leaving, joining late, time running out during an attack, clients sending nonsense, network lag.
+4. After the fixes, another fresh agent checks just what changed. The second pass has always found more: 11 then 4, 16 then 8, 7 then 1.
 
-## Bẫy đã gặp
+## Traps already met
 
-- `require` trong bài thử trả về bản module khác với bản đang chạy, nên không thấy trạng thái thật. Đọc và đặt thuộc tính thay cho gọi module.
-- Bài thử trượt mà mã có vẻ đúng: nghi bài thử trước (bot đang đánh sẵn, mục tiêu tự hồi máu, cửa sổ mất tiêu điểm). Chạy lại một lần, vẫn trượt thì sửa.
-- Hình cháy sáng hoặc mất bóng dù đã đặt `LightingStyle`: file Rojo thiếu `Technology: Future` nên Studio tự đổi về `Soft` và tăng `Brightness`. Mẫu đã có sẵn dòng này.
-- `AutomaticSize` đo từ góc trên trái. Con nằm giữa khung (`AnchorPoint` 0.5) làm khung hẹp hơn chữ.
-- Vật nằm ngay trước nhân vật dễ bị chính thân nhân vật che. Tính theo góc máy trước khi đặt.
-- `shot` và `film` không chụp được `BillboardGui`. Đặt bảng tên trong `ScreenGui` bằng `WorldToViewportPoint` thì chụp được và co giãn theo màn hình.
-- `TextSize` tính cả dòng, không phải cỡ chữ: Nunito cần nhân khoảng 1,33 so với cỡ chữ trong ảnh mẫu. Tối đa 100, chữ to hơn thì thêm `UIScale`.
-- Tiếng phát lần đầu trễ khoảng 0,4 giây dù đã `PreloadAsync`. Lúc nạp, phát mỗi tiếng một lượt với `Volume = 0` rồi mới cho vào ván.
-- Roblox hủy nhân vật của người rời đi trước khi `PlayerRemoving` kịp giữ lại. Dựng một thân thế chỗ và chép thuộc tính sang, để hàng trong bảng còn nguyên. Sau đó cho nó rơi hoặc giao cho bot, tùy luật game. Mẫu: `prototypes/dao-tan/src/server/Main.server.luau`.
-- Bài một người không thấy lỗi vào giữa ván và rời giữa ván. Chạy `pvp` trước khi bàn giao, mẫu kịch bản: `prototypes/dao-tan/tests/pvp.luau`.
-- `EditableMesh` trong `ViewportFrame` có phiên trống hẳn mà không báo lỗi. Chân dung tĩnh thì kết xuất sẵn thành ảnh từ dữ liệu mesh, mẫu: `prototypes/dao-tan/art/Portrait.py`.
-- Trước khi bàn giao, quay một ván không dàn dựng (mẫu: `prototypes/dao-tan/tests/film-round.luau`). Dòng `-- @Cut` ngắt phim thành nhiều file, vì Studio ngừng ghi ở giây 30.
-- Chụp từng tấm bằng `shot` vào lúc cần xem. Đừng viết vòng lặp chụp và bấm phím liên tục: tốn máy, và một tấm giữa ván thường đã đủ.
-- Cửa sổ Studio phải hiện trên màn hình. Thu nhỏ thì ảnh đen và RAM tăng dần.
-- Trước khi kết luận về FPS, đo thêm lúc đứng yên trong cùng lượt Play.
-- Một máy không cho thấy lỗi mạng trễ. Game có PvP thì thử hai client bằng `StudioTestService` và đặt `IncomingReplicationLag` trước khi nói là PvP chạy được.
+- `require` in a test returns a different copy of the module than the running one, so it does not show real state. Read and set attributes instead.
+- A test fails while the code looks right: suspect the test first (a bot already fighting, a target healing itself, a window without focus). Run it once more, and if it still fails, fix it.
+- Overbright picture or no shadows although `LightingStyle` is set: the Rojo file lacks `Technology: Future`, so Studio switches to `Soft` and raises `Brightness`. The template has the line.
+- `AutomaticSize` measures from the top left. A child in the middle (`AnchorPoint` 0.5) makes the frame narrower than its text.
+- Things right in front of a character are often hidden by its body. Work it out from the camera angle first.
+- `shot` and `film` cannot capture a `BillboardGui`. Name tags in a `ScreenGui`, placed with `WorldToViewportPoint`, are captured and scale with the screen.
+- `TextSize` measures the whole line, not the letters: Nunito needs about 1.33 times the size in a mock-up. The limit is 100, use `UIScale` beyond that.
+- The first play of a sound is about 0.4 seconds late even after `PreloadAsync`. While loading, play each one once with `Volume = 0`.
+- Roblox destroys a leaving player's character before `PlayerRemoving` can keep it. If the round still needs it, build a stand-in body and copy the attributes over, then let it drop out or hand it to a bot, as the game's rules say.
+- A one-person test misses joining and leaving mid-round. Run `pvp` before handing over, with your own fight added to `tests/pvp.luau`.
+- An `EditableMesh` in a `ViewportFrame` is sometimes blank for a whole session, without an error. For still portraits, render pictures ahead of time.
+- `EditableMesh` and `EditableImage` worked in these local builds, but published games refuse them until the owner is 13+ and ID verified. Say so before the user plans to publish.
+- Before handing over, film a whole round nobody staged. A line `-- @Cut` splits the film into several files, because Studio stops recording at 30 seconds.
+- Take single pictures with `shot` when you need one. No loops of captures and key presses: they strain the computer, and one picture from the middle of a round is usually enough.
+- The Studio window must be visible on screen. Minimised, pictures are black and memory keeps growing.
+- Before judging FPS, also measure standing still in the same Play.
+- One computer does not show network lag. For games between people, set `IncomingReplicationLag` in a two-client test before saying it works online.
 
-## Bàn giao
+## Handing over
 
-Nói theo thứ tự: mở file nào và bấm phím gì, đã thử gì, **chưa thử gì**, giả định nào cần người dùng xác nhận, và một câu hỏi cho mốc kế tiếp.
+In this order: which file to open and which keys to press, what was tested, **what was not tested**, which assumptions the user should confirm, and one question for the next milestone.

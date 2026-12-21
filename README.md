@@ -1,41 +1,65 @@
 # game-prototype
 
-Skill cho Claude Code: biến một câu ý tưởng thành prototype Roblox chơi được trọn một ván với bot, rồi nâng cấp từng mốc.
+[Tiếng Việt](README.vi.md)
 
-## Cài
+A Claude Code skill that turns a one-line idea into a Roblox prototype you can play for a full round against bots, then improves it one milestone at a time. For Windows and macOS.
+
+## Install
+
+**1. The skill** (same command in PowerShell and in the macOS Terminal)
 
 ```
 git clone https://github.com/AloneBiNgu/game-prototype "$HOME/.claude/skills/game-prototype"
 ```
 
-Cần có:
+**2. The tools**
 
-- Windows, Roblox Studio đã đăng nhập và bật máy chủ MCP (trong phần cài đặt của Assistant).
-- Python 3.11 trở lên, `pip install "mcp<2"`.
-- `rokit add --global rojo-rbx/rojo` và `rokit add --global lune-org/lune`.
-- Làm mesh thì thêm Blender, với `numpy` và `zstandard` trong Python của Blender.
-
-## Dùng
-
-Mở Claude Code trong thư mục dự án rồi gõ, ví dụ:
+- [Roblox Studio](https://create.roblox.com). Open it, sign in, then turn on its MCP server: Assistant, settings, MCP Servers.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings Python by itself.
+- [Rokit](https://github.com/rojo-rbx/rokit), then:
 
 ```
-/game-prototype cừu húc nhau trên hòn đảo đang tan dần
+rokit add --global rojo-rbx/rojo
+rokit add --global lune-org/lune
 ```
 
-Claude viết bản tóm tắt cho bạn sửa một lần, dựng ván đầu bằng khối đơn giản, tự thử trong Studio, rồi dừng cho bạn chơi trước khi làm tiếp.
+**3. Check.** With Studio open, this lists what is still missing and how to fix it:
 
-## Bên trong
+```
+uv run "$HOME/.claude/skills/game-prototype/scripts/studio.py" check
+```
 
-| File | Việc |
+## Use
+
+Open Claude Code in any folder and type your idea, in your own language:
+
+```
+/game-prototype sheep ramming each other on an island that melts away
+```
+
+Claude writes a short brief for you to correct once, builds the first round from simple blocks, tests it in Studio, and stops for you to play before going on.
+
+## What works where
+
+| | Status |
 |---|---|
-| `SKILL.md` | Quy trình từng mốc và các bẫy đã gặp |
-| `scripts/studio.py` | Dựng, thử, chụp, quay phim, thử hai người chơi trong Studio. Không bao giờ publish |
-| `template/` | Khung dự án Rojo và bài thử vòng ván |
-| `mesh/` | Đưa mesh từ Blender vào game mà không cần tải lên Roblox |
+| Windows | Used to build a complete game, on one computer so far |
+| macOS | Paths checked against Studio's Mac package. **Not yet played on a real Mac**, reports are welcome |
+| Linux | No. Roblox Studio does not exist for it |
 
-Mới được thử với một game đấu trường theo ván. Thể loại khác thì cần tự thiết kế lại vòng ván và `tests/loop.luau`.
+Tried on one round-based arena game. Other genres need their own round and `tests/loop.luau`.
 
-## Giấy phép
+Blender is optional, for custom meshes. Its Python then needs `numpy` and `zstandard`.
+
+## Inside
+
+| File | Job |
+|---|---|
+| `SKILL.md` | The milestones, and the traps already met |
+| `scripts/studio.py` | Builds, tests, takes pictures, films and runs two simulated players in Studio. Never publishes |
+| `template/` | Rojo project and sample tests |
+| `mesh/` | Brings Blender meshes into the game without uploading them |
+
+## License
 
 [MIT](LICENSE)

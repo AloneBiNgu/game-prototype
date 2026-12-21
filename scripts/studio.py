@@ -1,6 +1,11 @@
-"""Build a prototype with Rojo and drive it in a local Roblox Studio. Never publishes.
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["mcp<2"]
+# ///
+"""Build a prototype with Rojo and drive it in a local Roblox Studio, on Windows or macOS. Never publishes.
 
-Run from the game folder (the one with default.project.json):
+  check           say what this computer still needs. Works in any folder
+Run the rest from the game folder (the one with default.project.json):
   open            compile every script, build the next build/<name>-N.rbxl, open it in Studio
   test [FILE]     fresh Play, run each "-- @Server title" / "-- @Client title" block (default tests/loop.luau)
   shot OUT.png [SECONDS] [KEYS]   fresh Play, wait for Phase "Playing", hold KEYS (W,D,...) for SECONDS, save the player's view
@@ -8,11 +13,11 @@ Run from the game folder (the one with default.project.json):
                   Films may also use "-- @Keys +W 800 Space 300 -W": + holds a key, - lets go, a bare name taps, a number waits in ms
   pvp [FILE]      run FILE (default tests/pvp.luau) in Edit: it starts two simulated players itself and returns PASS or FAIL
   close           close the build this script opened
-Needs Python 3.11+, rojo, lune, Roblox Studio with its MCP server on, and: pip install "mcp<2"
+Start it with: uv run studio.py ACTION   (uv brings Python and the mcp package)
+Without uv: Python 3.11+ and: pip install "mcp<2"
 """
 import asyncio
 import base64
-import glob
 import json
 import os
 import re
@@ -24,18 +29,20 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 from pathlib import Path
 
+if sys.version_info < (3, 11):
+    raise SystemExit("Python 3.11 or newer is needed, or start this with: uv run")
 try:
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 except ModuleNotFoundError:
-    raise SystemExit('Missing Python package. Run: pip install "mcp<2"')
+    raise SystemExit('Missing Python package. Start this with "uv run", or run: pip install "mcp<2"')
 
 sys.stdout.reconfigure(encoding="utf8")
-VERSIONS = Path(os.environ["LOCALAPPDATA"]) / "Roblox/Versions"
+MAC = sys.platform == "darwin"
+TOOLS = {"rojo": "rokit add --global rojo-rbx/rojo", "lune": "rokit add --global lune-org/lune"}
+MCP_OFF = "In Studio open Assistant, then its settings, MCP Servers, and turn on the Studio MCP server."
 game = Path.cwd()
-assert (game / "default.project.json").exists(), "Run this in the folder with default.project.json"
-name = json.loads((game / "default.project.json").read_text("utf8"))["name"]
-assert name != "Prototype", "Give this game its own name in default.project.json. Studio windows are matched by it."
+name = None
 BUSY = "This build is in Play: a player, or a test that was interrupted. Press Stop in Studio first."
 COMPILE = """
 local fs, luau = require("@lune/fs"), require("@lune/luau")
@@ -80,16 +87,45 @@ def key_step(word):
     return {"action": {"+": "keyDown", "-": "keyUp"}.get(word[0], "keyPress"), "key_code": word.lstrip("+-")}
 
 
-def newest(pattern):
-    found = glob.glob(str(VERSIONS / "*" / pattern))
-    assert found, f"{pattern} not found under {VERSIONS}"
-    return max(found, key=os.path.getmtime)
+def studio_folder():
+    """Where Studio's own programs live on this computer."""
+    if MAC:
+        places = [root / "Applications/RobloxStudio.app/Contents/MacOS" for root in (Path("/"), Path.home())]
+    elif sys.platform == "win32":
+        import winreg
+
+        places = sorted((Path(os.environ["LOCALAPPDATA"]) / "Roblox/Versions").glob("*"), key=os.path.getmtime, reverse=True)
+        try:  # Studio notes where it runs from, which also covers unusual installs
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Roblox\RobloxStudio") as key:
+                places.insert(0, Path(winreg.QueryValueEx(key, "ContentFolder")[0]).parent)
+        except OSError:
+            pass
+    else:
+        raise SystemExit("Roblox Studio only exists for Windows and macOS.")
+    for place in places:
+        if (place / ("StudioMCP" if MAC else "StudioMCP.exe")).exists():
+            return place
+    raise SystemExit("Roblox Studio with its MCP server was not found. Install or update it from https://create.roblox.com and open it once.")
+
+
+def launch(file):
+    if MAC:  # -n: a window of our own, whatever the user already has open
+        subprocess.run(["open", "-n", "-a", str(studio_folder().parents[1]), str(file)], check=True)
+    else:
+        subprocess.Popen([studio_folder() / "RobloxStudioBeta.exe", str(file)], creationflags=subprocess.DETACHED_PROCESS)
+
+
+def video_in(answer):
+    """video_capture answers with JSON that names the files it wrote."""
+    found = re.findall(r'"([^"]+\.mp4)"', answer)
+    assert found, "Studio recorded nothing. Is the disk full? It said: " + answer[:500]
+    return json.loads(f'"{found[0]}"')
 
 
 @asynccontextmanager
 async def mcp():
     quiet = open(os.devnull, "w")  # the server logs a harmless warning per connection
-    async with stdio_client(StdioServerParameters(command=newest("StudioMCP.exe")), quiet) as io, ClientSession(*io, read_timeout_seconds=timedelta(minutes=6)) as client:
+    async with stdio_client(StdioServerParameters(command=str(studio_folder() / ("StudioMCP" if MAC else "StudioMCP.exe"))), quiet) as io, ClientSession(*io, read_timeout_seconds=timedelta(minutes=6)) as client:
         await client.initialize()
 
         async def call(tool, **args):
@@ -114,7 +150,7 @@ async def find(call, file, seconds):
             return mine[0]
         await asyncio.sleep(1)
     raise SystemExit(f"{file} is not open in Studio. Open now: {[s.get('file') or s.get('name') for s in every]}\n"
-                     "If you can see the window, turn on the MCP server in Studio. Running open again only opens another window.")
+                     f"No window at all: open {game / 'build' / file} by hand. Window is there: {MCP_OFF} Running open again only opens another window.")
 
 
 @asynccontextmanager
@@ -177,10 +213,43 @@ async def close(call, then_open=None):
     return False
 
 
+async def doctor():
+    bad = 0
+
+    def say(ok, what, fix):
+        nonlocal bad
+        bad += not ok
+        print("ok     " if ok else "MISSING", what, "" if ok else "-> " + fix)
+
+    for tool, fix in TOOLS.items():
+        say(shutil.which(tool), tool, f"{fix}   (rokit: https://github.com/rojo-rbx/rokit, then open a new terminal)")
+    try:
+        say(True, f"Roblox Studio in {studio_folder()}", "")
+    except SystemExit as error:
+        say(False, "Roblox Studio", str(error))
+    else:
+        async with mcp() as call:
+            for _ in range(8):  # open windows take a few seconds to register
+                windows = json.loads(await call("list_roblox_studios"))["studios"]
+                if windows:
+                    break
+                await asyncio.sleep(1)
+        say(windows, "Studio answers over MCP", "Open Studio and sign in. " + MCP_OFF)
+    if bad:
+        raise SystemExit("NOT READY")
+
+
 async def main(action, *args):
+    global name
+    if action == "check":
+        return await doctor()
+    if not (game / "default.project.json").exists():
+        raise SystemExit("Run this in the folder with default.project.json")
+    name = json.loads((game / "default.project.json").read_text("utf8"))["name"]
+    assert name != "Prototype", "Give this game its own name in default.project.json. Studio windows are matched by it."
     if action == "open":
-        for tool in ("lune", "rojo"):
-            assert shutil.which(tool), f"{tool} is not installed. See SKILL.md"
+        for tool, fix in TOOLS.items():
+            assert shutil.which(tool), f"{tool} is not installed. Run: {fix}"
         check = game / "build/compile.luau"
         check.parent.mkdir(exist_ok=True)
         check.write_text(COMPILE, "utf8")
@@ -190,7 +259,7 @@ async def main(action, *args):
         subprocess.run(["rojo", "build", "-o", str(file)], check=True, cwd=game)
         async with mcp() as call:
             if not await close(call, file):
-                subprocess.Popen([newest("RobloxStudioBeta.exe"), str(file)], creationflags=subprocess.DETACHED_PROCESS)
+                launch(file)
             await find(call, file.name, 240)
         print("Opened", file)
         return
@@ -226,15 +295,11 @@ async def main(action, *args):
             if "PASS" not in answer:
                 raise SystemExit("NOT PASSED")
         elif action == "film":
-            blocks, begin = read_blocks(args[1] if args[1:] else "tests/film.luau"), time.time()
+            blocks = read_blocks(args[1] if args[1:] else "tests/film.luau")
 
-            def keep(out):
-                nonlocal begin
-                video = max(glob.glob(str(VERSIONS.parent / "tmp-capture-storage/mcp/*/*.mp4")), key=os.path.getmtime)
-                assert os.path.getmtime(video) > begin, "Studio recorded nothing. Is drive C full?"
-                begin = time.time()
+            def keep(answer, out):
                 Path(out).resolve().parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(video, out)
+                shutil.move(video_in(answer), out)
                 print("Saved", out)
 
             parts = 1
@@ -245,8 +310,8 @@ async def main(action, *args):
                     for side, title, code in blocks:
                         print(f"{time.time() - start:6.2f} s  {side}{title}", flush=True)
                         if side == "Cut":  # a new file before Studio stops at 30 s
-                            await on("video_capture", datamodel_type="Client", is_start=False)
-                            keep(Path(args[0]).with_stem(f"{Path(args[0]).stem}-{parts}"))
+                            answer = await on("video_capture", datamodel_type="Client", is_start=False)
+                            keep(answer, Path(args[0]).with_stem(f"{Path(args[0]).stem}-{parts}"))
                             parts += 1
                             await on("video_capture", datamodel_type="Client", is_start=True)
                         elif side == "Keys":
@@ -257,8 +322,8 @@ async def main(action, *args):
                                 print("        ", answer)
                     print(f"{time.time() - start:6.2f} s  end")
                 finally:
-                    await on("video_capture", datamodel_type="Client", is_start=False)
-            keep(args[0])
+                    last = await on("video_capture", datamodel_type="Client", is_start=False)
+            keep(last, args[0])
         elif action == "shot":
             out, seconds, keys = args[0], float(args[1]) if args[1:] else 2, args[2].split(",") if args[2:] else []
             Path(out).resolve().parent.mkdir(parents=True, exist_ok=True)
