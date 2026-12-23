@@ -86,7 +86,7 @@ uv run "<skill>/scripts/studio.py" film a.mp4       # record while tests/film.lu
 uv run "<skill>/scripts/studio.py" pvp              # two simulated people, tests/pvp.luau
 ```
 
-Give each command a 10 minute time limit. If `test`, `shot`, `film` or `pvp` is cut off, Studio may still be in Play: ask the user to press Stop.
+Give each command a 10 minute time limit. If `test`, `shot` or `film` is cut off, Studio may still be in Play: ask the user to press Stop. If `pvp` is cut off, ask them to press End Session in one of the simulated windows.
 
 The code in `src/` is the original, so run `open` again after each change. Every `open` makes a new `build/<name>-N.rbxl`. Old builds stay playable. Closing one saves whatever was changed by hand in the window, but those changes do not reach the next build. To be able to go back, commit the game with git whenever a milestone is approved. This script never publishes.
 
