@@ -7,7 +7,7 @@ description: Turn a short game idea into a Roblox prototype that plays a full ro
 
 The goal: someone opens the file, presses Play, understands what to do, plays a full round against bots and wants another one. Until that works, no pretty art, no extra abilities, no big map.
 
-This order was learned the hard way. In one project eight spells had approved visuals before a basic attack existed, and the visuals of a single spell took about six hours. Once the fight itself was clear, its core took 41 minutes.
+Keep this order. The visuals of a single spell can take hours, while the core of a clear fight can take under one, so prove the fight before paying for its art.
 
 Talk to the user, and write the game's own text (HUD, brief), in the user's language. Plain words: they may never have made a game.
 
@@ -86,7 +86,7 @@ uv run "<skill>/scripts/studio.py" film a.mp4       # record while tests/film.lu
 uv run "<skill>/scripts/studio.py" pvp              # two simulated people, tests/pvp.luau
 ```
 
-Give each command a 10 minute time limit. If `test` or `shot` is cut off, Studio is still in Play: ask the user to press Stop.
+Give each command a 10 minute time limit. If `test`, `shot`, `film` or `pvp` is cut off, Studio may still be in Play: ask the user to press Stop.
 
 The code in `src/` is the original, so run `open` again after each change. Every `open` makes a new `build/<name>-N.rbxl`. Old builds stay playable. Closing one saves whatever was changed by hand in the window, but those changes do not reach the next build. To be able to go back, commit the game with git whenever a milestone is approved. This script never publishes.
 
@@ -117,14 +117,14 @@ Follow the look settled in `BRIEF.md`.
 4. **Model** with Blender in the background, one process. Look at renders from the real game camera and fix the weakest piece first. `mesh/pack.py` packs, `mesh/Kit.luau` copied to `src/client/Kit/init.luau` loads, with no upload to Roblox. Blender's Python needs `numpy` and `zstandard`. No Blender: build from bevelled Parts and take care of the light.
 5. **A pose for every state:** stand, run, wind up, strike, get hit, win. Players must be able to read the coming attack from the pose alone.
    Drive motion with springs (target, stiffness, damping) for squash, ears, cloth and tails: states only set targets, the springs give the follow-through. On a sudden change of velocity, add the difference to the body's lean spring.
-   Characters also need separate ears or other loose parts, and eye layers (closed, hurt, happy) placed over the face.
-   The picture may run a little behind the rules: when someone falls off, the server counts it at once, while the picture hangs in the air for 0.28 seconds and then drops. The results screen waits for the fall to finish.
+   Where the chosen look has characters with faces, give them a loose part or two for the springs to move, and eye layers (such as closed, hurt, happy) placed over the face.
+   The picture may run a little behind the rules. For example, when someone falls off, the server counts it at once, while the picture can hang in the air for about 0.3 seconds before the drop. The results screen waits for such a motion to finish.
 6. **Look at four moments:** round start, fight, end of round, results. Close Blender before opening Studio.
 
 ### HUD, sound and motion
 
 - **HUD:** draw two clearly different directions over a real screenshot, each with three scenes (playing, countdown, results). The reason for each must come from this game. Build only after the user picks. Write down measurements (centre, size, colour) while drawing. Small pictures can be loaded through `EditableImage` without an upload: keep the packed pixels in a StringValue, as `mesh/Kit.luau` does for meshes, and hold on to the image object or the picture disappears.
-- **Sound:** find it with the Studio MCP tool `search_asset`, and prefer the creators `ProSoundEffects` and `APMOfficial`. Play the candidates in Play, record, measure where each gets loud, then let a person or an agent that can hear choose. Note start point, speed, volume and cut for each.
+- **Sound:** find it with the Studio MCP tool `search_asset`. `studio.py` does not offer it: if you do not have the tool, ask the user to turn on Claude Code in Studio under Assistant Settings, MCP Servers, Quick connect, and restart Claude Code. Prefer the creators `ProSoundEffects` and `APMOfficial`. Play the candidates in Play, record, measure where each gets loud, then let a person or an agent that can hear choose. Note start point, speed, volume and cut for each.
 - **Film first, fix second:** record the current version and cut an enlarged contact sheet of the action, 12 pictures a second. Stills do not show effects turning the wrong way, stiff bodies or bad timing.
 
 ## When to use several agents
@@ -134,7 +134,7 @@ One agent does milestones 0 and 1: splitting that early only produces rules that
 1. Write attribute names, events and timings into `BRIEF.md`. Each file has one writer. Only one agent drives Studio.
 2. A brief for an agent holds: the user's words, the files it may change, the approved things it must not touch, and how to report (seen, measured, or only read in code).
 3. A fresh agent only reads the code and looks for bugs. Each bug gets a concrete situation, a line and the smallest fix. Have it look at: dying, leaving, joining late, time running out during an attack, clients sending nonsense, network lag.
-4. After the fixes, another fresh agent checks just what changed. The second pass has always found more: 11 then 4, 16 then 8, 7 then 1.
+4. After the fixes, another fresh agent checks just what changed. Expect it to find more.
 
 ## Traps already met
 
@@ -149,7 +149,7 @@ One agent does milestones 0 and 1: splitting that early only produces rules that
 - Roblox destroys a leaving player's character before `PlayerRemoving` can keep it. If the round still needs it, build a stand-in body and copy the attributes over, then let it drop out or hand it to a bot, as the game's rules say.
 - A one-person test misses joining and leaving mid-round. Run `pvp` before handing over, with your own fight added to `tests/pvp.luau`.
 - An `EditableMesh` in a `ViewportFrame` is sometimes blank for a whole session, without an error. For still portraits, render pictures ahead of time.
-- `EditableMesh` and `EditableImage` worked in these local builds, but published games refuse them until the owner is 13+ and ID verified. Say so before the user plans to publish.
+- `EditableMesh` and `EditableImage` worked in these local builds, but published games refuse them until the owner is 13+ and ID verified and has turned on "Allow Mesh / Image APIs" in Game Settings, Security. Say so before the user plans to publish.
 - Before handing over, film a whole round nobody staged. A line `-- @Cut` splits the film into several files, because Studio stops recording at 30 seconds.
 - Take single pictures with `shot` when you need one. No loops of captures and key presses: they strain the computer, and one picture from the middle of a round is usually enough.
 - The Studio window must be visible on screen. Minimised, pictures are black and memory keeps growing.

@@ -11,6 +11,7 @@ Run the rest from the game folder (the one with default.project.json):
   shot OUT.png [SECONDS] [KEYS]   fresh Play, wait for Phase "Playing", hold KEYS (W,D,...) for SECONDS, save the player's view
   film OUT.mp4 [FILE]   fresh Play, record while the blocks of FILE run (default tests/film.luau), print when each began.
                   Films may also use "-- @Keys +W 800 Space 300 -W": + holds a key, - lets go, a bare name taps, a number waits in ms
+                  A line "-- @Cut" starts a new file, because Studio stops recording at 30 seconds
   pvp [FILE]      run FILE (default tests/pvp.luau) in Edit: it starts two simulated players itself and returns PASS or FAIL
   close           close the build this script opened
 Start it with: uv run studio.py ACTION   (uv brings Python and the mcp package)
@@ -77,7 +78,7 @@ def read_blocks(file):
     text = Path(file).read_text("utf8")
     blocks = re.findall(r"^-- @(Server|Client|Keys|Cut)(.*)\n((?:(?!-- @).*\n?)*)", text, re.M)
     marks = re.findall(r"^\s*--\s*@", text, re.M)
-    assert blocks and len(blocks) == len(marks), 'Every "-- @" line must start a block: -- @Server title or -- @Client title'
+    assert blocks and len(blocks) == len(marks), 'Every "-- @" line must start a block: -- @Server title or -- @Client title, and in films also -- @Keys or -- @Cut'
     return blocks
 
 
